@@ -4,6 +4,7 @@ import './ProfilePage.css';
 import DeletePopup from '../DeletePopup/DeletePopup';
 import UpdateEmailPopup from '../UpdateEmailPopup/UpdateEmailPopup';
 import UpdatePasswordPopup from '../UpdatePasswordPopup/UpdatePasswordPopup';
+import { getToken, getUsername } from '../../utils/authStorage';
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -36,10 +37,10 @@ function ProfilePage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify({
-          username: localStorage.getItem('username'),
+          username: getUsername(),
           ...preferences
         })
       });

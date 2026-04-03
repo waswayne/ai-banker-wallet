@@ -112,15 +112,17 @@ const RegisterPopup = ({ onClose }) => {
             {step === 0 ? (
               <div className="form-fields">
                 <h2>Create new account</h2>
-                <input name="username" type="text" placeholder="Username" value={formData.username} onChange={handleInputChange} />
-                <input name="email" type="email" placeholder="Email" value={formData.email} onChange={handleInputChange} />
-                <input name="password" type="password" placeholder="Password" value={formData.password} onChange={handleInputChange} />
-                <input name="confirmPassword" type="password" placeholder="Confirm Password" value={formData.confirmPassword} onChange={handleInputChange} />
+                <input id="register-username" name="username" type="text" placeholder="Username" autoComplete="username" value={formData.username} onChange={handleInputChange} />
+                <input id="register-email" name="email" type="email" placeholder="Email" autoComplete="email" value={formData.email} onChange={handleInputChange} />
+                <input id="register-password" name="password" type="password" placeholder="Password" autoComplete="new-password" value={formData.password} onChange={handleInputChange} />
+                <input id="register-confirm-password" name="confirmPassword" type="password" placeholder="Confirm Password" autoComplete="new-password" value={formData.confirmPassword} onChange={handleInputChange} />
               </div>
             ) : (
               <div className="step-content">
                 <h2>{questions[step - 1]}</h2>
                 <input
+                  id={`question-${step}`}
+                  name={`question-${step}`}
                   type="range"
                   min="1"
                   max="10"

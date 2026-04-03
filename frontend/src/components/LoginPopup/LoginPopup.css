@@ -13,3 +13,13 @@
   font-family: sans-serif;
   height: 2em;
 }
+
+.wallet-btn {
+  background-color: #F9B64D !important;
+  color: #1B1F24 !important;
+}
+
+.wallet-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

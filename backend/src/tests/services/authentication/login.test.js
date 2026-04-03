@@ -64,6 +64,19 @@ describe('Login Service', () => {
             .toThrow('Invalid user credentials');
     });
 
+    it('should reject password login for wallet-only accounts', async () => {
+        const mockUser = {
+            username: 'wallet_user',
+            password: null
+        };
+
+        User.findOne.mockResolvedValue(mockUser);
+
+        await expect(login('wallet_user', 'anything'))
+            .rejects
+            .toThrow('Password login is not available for this account');
+    });
+
     it('should handle database errors properly', async () => {
         const dbError = new Error('Database connection failed');
         User.findOne.mockRejectedValue(dbError);

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import '../Popup/Popup.css';
+import { getToken, getUsername } from "../../utils/authStorage";
 
 export default function UpdatePasswordPopup({ onClose, onSuccess }) {
     const [newPassword, setNewPassword] = useState("");
@@ -17,10 +18,10 @@ export default function UpdatePasswordPopup({ onClose, onSuccess }) {
                 method: "PATCH",
                 headers: { 
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`
+                    "Authorization": `Bearer ${getToken()}`
                 },
                 body: JSON.stringify({ 
-                    username: localStorage.getItem('username'),
+                    username: getUsername(),
                     newPassword 
                 }),
             });
@@ -43,14 +44,20 @@ export default function UpdatePasswordPopup({ onClose, onSuccess }) {
                 <button className="close-button" onClick={onClose}>×</button>
                 <h2>Update Password</h2>
                 <input
+                    id="update-password"
+                    name="newPassword"
                     type="password"
                     placeholder="New Password"
+                    autoComplete="new-password"
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
                 />
                 <input
+                    id="update-password-confirm"
+                    name="confirmPassword"
                     type="password"
                     placeholder="Confirm Password"
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={e => setConfirmPassword(e.target.value)}
                 />

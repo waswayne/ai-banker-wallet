@@ -5,7 +5,9 @@ const deleteUser = async (username) => {
         const user = await User.findOne({ username });
         if (!user) throw new Error('User not found');
 
-        return username;
+        await User.deleteOne({ username });
+
+        return { username };
     } catch (error) {
         throw new Error(error.message);
     }

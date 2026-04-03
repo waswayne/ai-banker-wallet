@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const {
     loginController,
+    requestWalletChallengeController,
+    walletLoginController,
     registerController,
     updateUserController,
     deleteUserController,
@@ -12,6 +14,8 @@ const {
 const verifyToken = require('../middlewares/verifyToken');
 
 router.post('/login', loginController);
+router.post('/wallet/challenge', requestWalletChallengeController);
+router.post('/wallet/login', walletLoginController);
 router.post('/register', registerController);
 router.patch('/update', verifyToken, updateUserController);
 router.patch('/updateEmail', verifyToken, updateEmailController);

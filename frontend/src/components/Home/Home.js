@@ -9,6 +9,7 @@ import accountingOfficeImage from '../../assets/images/accounting-office.png';
 import nycSkylineImage from '../../assets/images/nyc-skyline.png';
 import businessmenHandshakeImage from '../../assets/images/businessmen-handshake.png';
 import logoImage from '../../assets/images/Logo.png';
+import { clearSession, storeSession } from "../../utils/authStorage";
 
 export default function LandingPage() {
   const [showLogin, setShowLogin] = useState(false);
@@ -36,14 +37,14 @@ export default function LandingPage() {
     }
   }, []);
 
-  const handleLoginSuccess = (token) => {
-    localStorage.setItem('jwt_token', token);
+  const handleLoginSuccess = (token, user) => {
+    storeSession(token, user);
     setIsAuthenticated(true);
     setShowLogin(false);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('jwt_token');
+    clearSession();
     setIsAuthenticated(false);
   };
 
@@ -102,7 +103,14 @@ export default function LandingPage() {
           <h2>Your Financial Future Starts Here</h2>
           <p>Upload your crypto wallet address and get a professional, personalized financial report – crafted as if by your own private banker.</p>
           <p>Let's shape a brighter financial future, together. Let us help you make the right decisions with tailored insights you can trust.</p>
-          <button className="btn" onClick={goToReport}>Get Your Report</button>
+          <div className="hero-actions">
+            <button className="btn-primary" onClick={goToReport}>Get Your Report</button>
+            {!isAuthenticated && (
+              <button className="btn-secondary" onClick={() => setShowLogin(true)}>
+                Sign In With Wallet
+              </button>
+            )}
+          </div>
         </div>
         <div className="hero-image">
           <img src={accountingOfficeImage} alt="Private Banker" />

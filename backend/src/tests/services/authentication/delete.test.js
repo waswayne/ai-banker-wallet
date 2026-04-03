@@ -19,7 +19,8 @@ describe('Delete User Service', () => {
         const result = await deleteUser('user1');
 
         expect(User.findOne).toHaveBeenCalledWith({ username: 'user1' });
-        expect(result).toBe('user1');
+        expect(User.deleteOne).toHaveBeenCalledWith({ username: 'user1' });
+        expect(result).toEqual({ username: 'user1' });
     });
 
     it('should throw error when user is not found', async () => {

@@ -8,6 +8,7 @@ const login = async (username, password) => {
     try {
         const user = await User.findOne({ username });
         if (!user) throw new Error('User not found');
+        if (!user.password) throw new Error('Password login is not available for this account');
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) throw new Error('Invalid user credentials');

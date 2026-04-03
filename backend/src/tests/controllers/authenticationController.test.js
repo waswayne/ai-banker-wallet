@@ -1,6 +1,8 @@
 const {
     registerController,
     loginController,
+    requestWalletChallengeController,
+    walletLoginController,
     updateEmailController,
     updatePasswordController,
     updatePreferencesController,
@@ -11,6 +13,10 @@ const authenticationService = require('../../services/authentication/authenticat
 jest.mock('../../services/authentication/authentication', () => ({
     register: jest.fn(),
     login: jest.fn(),
+    walletLogin: {
+        createChallenge: jest.fn(),
+        verifyChallenge: jest.fn()
+    },
     updateEmail: jest.fn(),
     updatePassword: jest.fn(),
     updatePreferences: jest.fn(),
@@ -110,6 +116,70 @@ describe('Authentication Controller Tests', () => {
                 expect.objectContaining({
                     status: 401,
                     error: expect.objectContaining({ type: 'Unauthorized' })
+                })
+            );
+        });
+
+        test('should handle wallet-only password login attempt', async () => {
+            authenticationService.login.mockRejectedValue(new Error('Password login is not available for this account'));
+
+            const res = mockRes();
+            await loginController({
+                body: {
+                    username: 'wallet_user',
+                    password: 'nope'
+                }
+            }, res);
+
+            expect(res.json).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: 401,
+                    error: expect.objectContaining({ type: 'Unauthorized' })
+                })
+            );
+        });
+    });
+
+    describe('Wallet Login Controllers', () => {
+        test('should create a wallet challenge successfully', async () => {
+            authenticationService.walletLogin.createChallenge.mockReturnValue({
+                walletAddress: '0xabc',
+                message: 'Sign me',
+                nonce: '123',
+                expiresAt: '2026-01-01T00:00:00.000Z'
+            });
+
+            const res = mockRes();
+            await requestWalletChallengeController({
+                body: { walletAddress: '0xabc' }
+            }, res);
+
+            expect(res.json).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: 200,
+                    data: expect.objectContaining({ type: 'Success' })
+                })
+            );
+        });
+
+        test('should complete wallet login successfully', async () => {
+            authenticationService.walletLogin.verifyChallenge.mockResolvedValue({
+                token: 'wallet-jwt',
+                user: {
+                    username: 'wallet_abc123',
+                    walletAddress: '0xabc'
+                }
+            });
+
+            const res = mockRes();
+            await walletLoginController({
+                body: { walletAddress: '0xabc', signature: 'signed' }
+            }, res);
+
+            expect(res.json).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: 200,
+                    data: expect.objectContaining({ type: 'Success' })
                 })
             );
         });

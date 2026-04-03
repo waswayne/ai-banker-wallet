@@ -17,8 +17,41 @@ const loginController = async (req, res) => {
 
     return res.json(successJsonResponse(token));
   } catch (error) {
-    if (error.message === 'Invalid credentials') return res.json(unauthorizedJsonResponse(error.message));
+    if (['User not found', 'Invalid credentials', 'Invalid user credentials', 'Password login is not available for this account'].includes(error.message)) {
+      return res.json(unauthorizedJsonResponse(error.message));
+    }
     else return res.json(internalErrorJsonResponse(error.message));
+  }
+};
+
+const requestWalletChallengeController = async (req, res) => {
+  try {
+    const challenge = authenticationService.walletLogin.createChallenge(req.body.walletAddress);
+    return res.json(successJsonResponse(challenge));
+  } catch (error) {
+    return res.json(badRequestJsonResponse(error.message));
+  }
+};
+
+const walletLoginController = async (req, res) => {
+  try {
+    const result = await authenticationService.walletLogin.verifyChallenge(
+      req.body.walletAddress,
+      req.body.signature
+    );
+
+    return res.json(successJsonResponse(result));
+  } catch (error) {
+    if ([
+      'A valid Ethereum wallet address is required',
+      'Signature is required',
+      'Wallet sign-in challenge expired',
+      'Wallet signature verification failed'
+    ].includes(error.message)) {
+      return res.json(badRequestJsonResponse(error.message));
+    }
+
+    return res.json(internalErrorJsonResponse(error.message));
   }
 };
 
@@ -158,6 +191,8 @@ const updatePreferencesController = async (req, res) => {
 
 module.exports = {
   loginController,
+  requestWalletChallengeController,
+  walletLoginController,
   registerController,
   updateUserController,
   deleteUserController,

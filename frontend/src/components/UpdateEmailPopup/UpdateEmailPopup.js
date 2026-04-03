@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import '../Popup/Popup.css';
+import { getToken, getUsername } from "../../utils/authStorage";
 
 export default function UpdateEmailPopup({ onClose, onSuccess }) {
     const [newEmail, setNewEmail] = useState("");
@@ -11,10 +12,10 @@ export default function UpdateEmailPopup({ onClose, onSuccess }) {
                 method: "PATCH",
                 headers: { 
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${localStorage.getItem('token')}`
+                    "Authorization": `Bearer ${getToken()}`
                 },
                 body: JSON.stringify({ 
-                    username: localStorage.getItem('username'),
+                    username: getUsername(),
                     newEmail 
                 }),
             });
@@ -37,8 +38,11 @@ export default function UpdateEmailPopup({ onClose, onSuccess }) {
                 <button className="close-button" onClick={onClose}>×</button>
                 <h2>Update Email</h2>
                 <input
+                    id="update-email"
+                    name="email"
                     type="email"
                     placeholder="New Email"
+                    autoComplete="email"
                     value={newEmail}
                     onChange={e => setNewEmail(e.target.value)}
                 />

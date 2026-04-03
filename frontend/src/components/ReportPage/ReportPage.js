@@ -57,13 +57,16 @@ export default function ReportPage() {
 
       <form className="report-form" onSubmit={handleSubmit}>
         <input
+          id="wallet-address"
+          name="walletAddress"
           type="text"
           placeholder="Wallet Address"
+          autoComplete="off"
           value={walletAddress}
           onChange={e => setWalletAddress(e.target.value)}
           required
         />
-        <select value={chain} onChange={e => setChain(e.target.value)}>
+        <select id="chain" name="chain" value={chain} onChange={e => setChain(e.target.value)}>
           <option value="bitcoin">Bitcoin</option>
           <option value="ethereum">Ethereum</option>
         </select>

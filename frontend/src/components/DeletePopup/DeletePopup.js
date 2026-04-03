@@ -1,10 +1,11 @@
 // components/ProfilePage/DeletePopup.js
 import React from "react";
 import '../Popup/Popup.css';
+import { clearSession, getToken } from "../../utils/authStorage";
 
 export default function DeletePopup({ onClose }) {
   const handleDelete = async () => {
-    const token = localStorage.getItem("jwt_token");
+    const token = getToken();
     try {
       const res = await fetch("http://localhost:8000/auth/delete", {
         method: "DELETE",
@@ -15,7 +16,7 @@ export default function DeletePopup({ onClose }) {
       const data = await res.json();
       if (res.ok) {
         alert("User deleted successfully!");
-        localStorage.removeItem("jwt_token");
+        clearSession();
         window.location.href = "/";
       } else {
         alert(data.message || "Delete failed");

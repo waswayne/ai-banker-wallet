@@ -1,11 +1,11 @@
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
+
 const express = require('express');
 const connectDB = require('./database/db');
 const cors = require('cors');
 
 const app = express();
-const port = 8000;
-
-connectDB();
+const port = process.env.PORT || 8000;
 
 app.use(cors());
 app.use(express.json());
@@ -22,6 +22,17 @@ app.get('/', (req, res) => {
   res.status(200).send('Server is running!');
 });
 
-app.listen(port, () => {
-  console.log(`Server is listening on port ${port}`);
-});
+async function startServer() {
+  try {
+    await connectDB();
+
+    app.listen(port, () => {
+      console.log(`Server is listening on port ${port}`);
+    });
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
